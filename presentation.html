@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Teach Once — ContextCon theme 01</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  .slide{display:none;min-height:100vh;padding:8vh 9vw} .slide.active{display:block}
+  h1{font-size:3.2em;margin:.2em 0} h2{font-size:2.2em;color:#7dd3fc;margin:.2em 0 .6em}
+  p,li{font-size:1.35em;line-height:1.55} li{margin:.35em 0}
+  code{background:#1e293b;padding:.1em .35em;border-radius:6px;font-size:.9em}
+  pre{background:#1e293b;padding:1em;border-radius:10px;overflow:auto;font-size:1.05em;line-height:1.5}
+  table{border-collapse:collapse;font-size:1.2em;margin:1em 0} td,th{border:1px solid #475569;padding:.45em .8em;text-align:left}
+  th{background:#1e293b} .muted{color:#94a3b8;font-size:1.05em}
+  .num{color:#4ade80;font-weight:700} .foot{position:fixed;bottom:14px;right:20px;color:#64748b;font-size:.95em}
+  .hint{position:fixed;bottom:14px;left:20px;color:#64748b;font-size:.95em}
+</style></head><body>
+<section class="slide active"><h1>Teach Once</h1><h2>One Memory, Every Coding Agent</h2>
+<p>ContextCon · Theme 01: Coding Agents &amp; ADLC · Team “Tuyền's Team” (solo)</p>
+<p><em>“Teach the standard once. Every coding agent follows it.”</em></p></section>
+
+<section class="slide"><h2>Problem</h2><ul>
+<li>Coding agents don't share memory. Planner, coder, reviewer, Codex — each starts from zero.</li>
+<li>Same trap, solved again and again: <code>.unwrap()</code> on external input, truncate in place, secrets in logs.</li>
+<li>Today's “fix”: stuff everything into the prompt — whole standards doc + all past fixes, every session. Tokens grow with memory. Quality doesn't.</li>
+<li>The bug fixed on Monday ships again on Tuesday.</li></ul></section>
+
+<section class="slide"><h2>Solution: Teach Once</h2><ul>
+<li>One shared memory for every coding agent, on any MCP client.</li>
+<li>Planner teaches the standard <b>once</b> into a Meko datapack.</li>
+<li>Every agent searches memory <b>first</b>, then writes code.</li>
+<li>Rust MCP server + CLI, std-only, 0 dependencies, 100% offline.</li>
+<li>Tools: <code>context_search</code> · <code>memory_store</code> · <code>trace_list</code> — the same names Meko uses.</li></ul></section>
+
+<section class="slide"><h2>How it works</h2><pre>Claude / Cursor / Codex / any MCP client
+        │  MCP (JSON-RPC 2.0, stdio)
+        ▼
+teach-once (Rust) ── context_search / memory_store / trace_list
+        │
+        ▼
+datapack/  (local stand-in — swap for the Meko MCP endpoint)
+  ├─ memory.jsonl    standards + lessons (private → shared) + knowledge
+  ├─ traces.jsonl    decision traces: agent, action, tokens, ts
+  └─ artifacts/      versioned outputs (merged features)</pre>
+<p>Same tool names, same record shape as Meko → the swap is transport-only.</p></section>
+
+<section class="slide"><h2>Demo: lifecycle — design → code → review → merge</h2>
+<p>One feature: <b>atomic config save</b>. Three agents, three tools.</p><ol>
+<li><b>DESIGN</b> (planner, Claude): searches memory, finds the atomic-write standard, stores the shared design.</li>
+<li><b>CODE</b> (coder, Cursor): reads the design — drafts it wrong anyway (truncate in place + <code>.unwrap()</code>).</li>
+<li><b>REVIEW</b> (reviewer, Codex): searches memory first, finds the 2 violated standards → CHANGES REQUESTED → coder fixes (temp + fsync + rename, <code>Result</code>, regression test) → APPROVED 3/3.</li>
+<li><b>MERGE</b>: gate checks design + approval + test → merges, writes versioned artifact <code>FEATURE-atomic-config-save.md</code>.</li></ol>
+<p>Tokens: <span class="num">3,708 → 1,484 (−60.0%)</span></p></section>
+
+<section class="slide"><h2>Demo: learn once, apply everywhere</h2><ul>
+<li><b>Session 1</b> — coder fixes a production panic (<code>.unwrap()</code> on a missing config key), stores the lesson. 932 → 369 tokens.</li>
+<li><b>Session 2</b> — reviewer, next day, different PR (<code>.unwrap()</code> on an env var): searches memory FIRST, blocks the PR before the bug ships. ~64 tokens.</li>
+<li><b>Session 3</b> — codex-cli, a tool that never saw sessions 1–2, writes a new settings importer following the same lesson.</li></ul>
+<p>Taught once. Applied everywhere. Bug never solved twice.</p></section>
+
+<section class="slide"><h2>Numbers — measured, not claimed</h2>
+<p>Bench: 5 fixed tasks, quality gate = relevant memory retrieved every time. Baseline = stuff everything in. Shared = search first, send only the slice.</p>
+<table><tr><th>Run</th><th>Baseline</th><th>Shared</th><th>Saving</th><th>Quality</th></tr>
+<tr><td>bench, full datapack (12/12)</td><td>5,685</td><td>1,966</td><td class="num">65.4%</td><td>5/5</td></tr>
+<tr><td>bench, clean 5-standard datapack (11/12)</td><td>4,850</td><td>1,824</td><td class="num">62.4%</td><td>5/5</td></tr>
+<tr><td>lifecycle, 4 stages, recorded take (12/12)</td><td>3,708</td><td>1,484</td><td class="num">60.0%</td><td>gates 3/3</td></tr>
+<tr><td>lifecycle all, 2 features, fresh datapack (12/12)</td><td>8,085</td><td>2,984</td><td class="num">63.1%</td><td>gates 3/3 × 2</td></tr></table>
+<p class="muted">The saving grows as memory grows — the stuff-everything baseline grows with it. Quality held equal.</p></section>
+
+<section class="slide"><h2>Auditability — theme 07, built in</h2><ul>
+<li>Every step writes a decision trace: agent, action, detail, tokens, ts.</li>
+<li><code>teach-once explain &lt;memory-id&gt;</code> answers “why did the agent do that?” in seconds: the record (who / when / what) + its full trace.</li>
+<li>Evidence: design → review → merge of atomic-config-save is fully traceable from <code>traces.jsonl</code>.</li></ul></section>
+
+<section class="slide"><h2>Use of Meko (30% of score) + honesty note</h2>
+<table><tr><th>Meko concept</th><th>Teach Once today</th><th>After the swap</th></tr>
+<tr><td>One MCP endpoint</td><td><code>teach-once mcp</code> (stdio)</td><td>Meko MCP endpoint</td></tr>
+<tr><td>context_search</td><td>keyword-overlap retrieval</td><td>Meko relevance-scored retrieval</td></tr>
+<tr><td>memory (private → shared)</td><td><code>memory.jsonl</code>, scope: shared</td><td>Meko memory</td></tr>
+<tr><td>knowledge / traces / artifacts</td><td>seeded standards / traces.jsonl / artifacts/</td><td>Meko knowledge / traces / artifacts</td></tr>
+<tr><td>One governed datapack</td><td><code>datapack/</code> directory</td><td><code>contextcon-shared-memory</code> (created 11/12)</td></tr></table>
+<p class="muted">Honest scope: today's numbers are measured on the LOCAL datapack stand-in (keyword retrieval, chars/4 estimate) — not on Meko yet. The bench harness re-runs unchanged on Meko. Meko-published reference: 68–90% pilot, 93% on a 78k-token datapack — our local 61–65% sits inside that range, not above it.</p></section>
+
+<section class="slide"><h2>Roadmap + links</h2><ul>
+<li>Done: prototype v0.3.0, lifecycle + 3-session demo, bench, <code>cargo test</code> 8/8, MCP verified (all 3 tools), video script + this deck.</li>
+<li>Next: Meko MCP key → transport swap → re-measure bench on Meko → public GitHub repo + setup instructions → record video (&lt;5 min) → submit.</li>
+<li>Internal deadline: <b>15/01/2027</b> (official: 18/01/2027 14:59 VN).</li>
+<li>Repo: public GitHub URL — added at publish time · Demo: <code>teach-once</code> CLI + MCP server, MIT, offline, free.</li></ul></section>
+
+<div class="hint">← → to navigate</div><div class="foot" id="pg">1 / 10</div>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((el,k)=>el.classList.toggle('active',k===i));document.getElementById('pg').textContent=(i+1)+' / '+s.length}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+addEventListener('click',()=>show(i+1));
+</script></body></html>

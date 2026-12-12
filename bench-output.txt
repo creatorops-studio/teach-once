@@ -1,0 +1,11 @@
+datapack already seeded (11 records).
+task | baseline tok | shared-mem tok | quality
+fix unwrap in config loader | 1136 | 434 | PASS (relevant memory retrieved)
+review PR with expect() on file read | 1138 | 381 | PASS (relevant memory retrieved)
+add atomic write to exporter | 1136 | 414 | PASS (relevant memory retrieved)
+fix secret leaked into log line | 1137 | 330 | PASS (relevant memory retrieved)
+add regression test for retry logic | 1138 | 407 | PASS (relevant memory retrieved)
+
+TOTAL baseline: 5685 tokens | shared-memory: 1966 tokens | saving: 65.4%
+Quality gate: 5/5 tasks retrieved relevant memory (equal quality required by theme 08).
+wrote /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-verify/bench-result.json

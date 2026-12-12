@@ -1,0 +1,3 @@
+{"agent":"coder","action":"fix","detail":"config loader panic -> Result + default + regression test","tokens":369,"ts":1796976790}
+{"agent":"reviewer","action":"reuse_lesson","detail":"blocked unwrap-on-env-var PR using session-1 lesson","tokens":15,"ts":1796976790}
+{"agent":"codex-cli","action":"reuse_lesson","detail":"new settings importer used Result parsing per session-1 lesson (cross-tool reuse)","tokens":18,"ts":1796976790}

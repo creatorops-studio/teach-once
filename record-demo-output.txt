@@ -1,0 +1,100 @@
+
+===== Teach Once — ContextCon theme 01 (One Memory, Every Coding Agent) =====
+teach-once — one shared memory for every coding agent (ContextCon prototype)
+Usage:
+  teach-once init                          seed datapack with project standards
+
+===== 1/4  LIFECYCLE — design -> code -> review -> merge (one feature, three agents) =====
+seeded datapack with 5 standard records in /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video
+=== Stage 1/4 — DESIGN (planner, Claude) [atomic-config-save] ===
+planner searched memory FIRST, found the relevant standard.
+tokens: baseline ~924 | shared memory ~333
+planner stored shared design design-1797063864
+
+=== Stage 2/4 — CODE (coder, Cursor) [atomic-config-save] ===
+coder searched memory FIRST, found design design-1797063864 + relevant standard.
+tokens: baseline ~926 | shared memory ~416
+coder draft v1: DRAFT v1 (coder): write config by truncating the file in place + .unwrap() on the lock.
+coder stored draft memory-1797063864 for review
+
+=== Stage 3/4 — REVIEW (reviewer, Codex) [atomic-config-save] ===
+reviewer searched memory FIRST and found the violated standards:
+  - DESIGN atomic-config-save: write new config to temp file in the same directory, fsync, rename over old file; on error leave old file intact. Return Result, never unwrap. Ship with regression test test_atomic_config_save.
+  - All file writes go through atomic write (temp file + rename); never truncate in place.
+  - Rust: never use .unwrap() or .expect() in production code paths; return Result and propagate with `?`.
+tokens: baseline ~928 | shared memory ~418
+REVIEW v1: CHANGES REQUESTED — draft truncates in place (violates atomic-write standard) and unwraps on external input (violates Result standard).
+FIX v2 (coder): temp file + fsync + rename; Result propagation with `?`; regression test test_atomic_config_save added.
+REVIEW v2: APPROVED — temp+fsync+rename, Result, regression test present. All 3 checks pass.
+
+=== Stage 4/4 — MERGE (merge gate) [atomic-config-save] ===
+gates: design present=true | review APPROVED=true | regression test=true
+MERGED. Artifact: /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video/artifacts/FEATURE-atomic-config-save.md
+tokens: baseline ~930 | shared memory ~317
+
+LIFECYCLE TOTAL [atomic-config-save] baseline: 3708 tokens | shared-memory: 1484 tokens | saving: 60.0%
+Agents: planner (Claude) -> coder (Cursor) -> reviewer (Codex) -> merge gate. One datapack, one memory, zero re-teaching.
+wrote /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video/lifecycle-result.json
+
+===== 2/4  LEARN ONCE — coder learns, reviewer + codex-cli reuse (three sessions) =====
+datapack already seeded (10 records).
+=== Session 1 — coder agent fixes a crash (learns the hard way) ===
+baseline prompt (stuff everything): ~1099 tokens
+with shared memory (retrieved slice only): ~425 tokens
+coder stored shared lesson memory-1797063867
+
+=== Session 2 — reviewer agent, next day, different task, same trap ===
+reviewer searched memory FIRST and found the lesson — flagged the PR BEFORE the bug shipped.
+  -> LESSON (learned 2026-12-11): config loader panicked on missing key via .unwrap(); fix = parse with Result + default value + regression test test_config_missing_key. Never unwrap on external input.
+RESULT: bug never solved twice. Tokens session 2: ~64 (vs ~1099 stuffing).
+
+=== Session 3 — third agent, different tool, new file, same lesson ===
+codex-cli searched shared memory FIRST, found the session-1 lesson, and wrote Result-based parsing — no unwrap on external input.
+RESULT: 3rd agent, 2nd tool, 3rd file — zero re-learning. Lesson taught once, applied everywhere.
+
+Decision trace (auditability, theme 07 evidence):
+  {"agent":"planner","action":"design","detail":"atomic-config-save: design stored","tokens":333,"ts":1797063864}
+  {"agent":"coder","action":"code_draft","detail":"atomic-config-save draft v1","tokens":416,"ts":1797063864}
+  {"agent":"reviewer","action":"review_changes_requested","detail":"atomic-config-save draft v1 violates shared standards","tokens":418,"ts":1797063864}
+  {"agent":"coder","action":"code_fix","detail":"atomic-config-save v2 per review","tokens":418,"ts":1797063864}
+  {"agent":"reviewer","action":"review_approved","detail":"atomic-config-save v2 approved (3/3 checks)","tokens":418,"ts":1797063864}
+  {"agent":"merger","action":"merge","detail":"atomic-config-save merged; artifact FEATURE-atomic-config-save.md","tokens":317,"ts":1797063864}
+  {"agent":"coder","action":"fix","detail":"config loader panic -> Result + default + regression test","tokens":425,"ts":1797063867}
+  {"agent":"reviewer","action":"reuse_lesson","detail":"blocked unwrap-on-env-var PR using session-1 lesson","tokens":15,"ts":1797063867}
+  {"agent":"codex-cli","action":"reuse_lesson","detail":"new settings importer used Result parsing per session-1 lesson (cross-tool reuse)","tokens":18,"ts":1797063867}
+
+Tip: `teach-once explain <memory-id>` answers "why did the agent do that?" for any stored lesson.
+
+===== 3/4  NUMBERS — baseline vs shared memory (bench, 5 tasks) =====
+datapack already seeded (11 records).
+task | baseline tok | shared-mem tok | quality
+fix unwrap in config loader | 1136 | 434 | PASS (relevant memory retrieved)
+review PR with expect() on file read | 1138 | 381 | PASS (relevant memory retrieved)
+add atomic write to exporter | 1136 | 414 | PASS (relevant memory retrieved)
+fix secret leaked into log line | 1137 | 330 | PASS (relevant memory retrieved)
+add regression test for retry logic | 1138 | 407 | PASS (relevant memory retrieved)
+
+TOTAL baseline: 5685 tokens | shared-memory: 1966 tokens | saving: 65.4%
+Quality gate: 5/5 tasks retrieved relevant memory (equal quality required by theme 08).
+wrote /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video/bench-result.json
+
+===== 4/4  AUDITABILITY — why did the agent do that? =====
+Memory design-1797063864
+  agent : planner
+  kind  : design
+  scope : shared
+  text  : DESIGN atomic-config-save: write new config to temp file in the same directory, fsync, rename over old file; on error leave old file intact. Return Result, never unwrap. Ship with regression test test_atomic_config_save.
+  ts    : 1797063864
+Decision trace involving agent 'planner':
+  {"agent":"planner","action":"design","detail":"atomic-config-save: design stored","tokens":333,"ts":1797063864}
+
+===== DONE — artifact: /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video/artifacts/FEATURE-atomic-config-save.md =====
+/home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video:
+artifacts
+bench-result.json
+lifecycle-result.json
+memory.jsonl
+traces.jsonl
+
+/home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-video/artifacts:
+FEATURE-atomic-config-save.md

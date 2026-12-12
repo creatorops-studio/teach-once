@@ -1,0 +1,21 @@
+seeded datapack with 5 standard records in /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-verify
+=== Session 1 — coder agent fixes a crash (learns the hard way) ===
+baseline prompt (stuff everything): ~932 tokens
+with shared memory (retrieved slice only): ~369 tokens
+coder stored shared lesson memory-1797049486
+
+=== Session 2 — reviewer agent, next day, different task, same trap ===
+reviewer searched memory FIRST and found the lesson — flagged the PR BEFORE the bug shipped.
+  -> LESSON (learned 2026-12-11): config loader panicked on missing key via .unwrap(); fix = parse with Result + default value + regression test test_config_missing_key. Never unwrap on external input.
+RESULT: bug never solved twice. Tokens session 2: ~64 (vs ~932 stuffing).
+
+=== Session 3 — third agent, different tool, new file, same lesson ===
+codex-cli searched shared memory FIRST, found the session-1 lesson, and wrote Result-based parsing — no unwrap on external input.
+RESULT: 3rd agent, 2nd tool, 3rd file — zero re-learning. Lesson taught once, applied everywhere.
+
+Decision trace (auditability, theme 07 evidence):
+  {"agent":"coder","action":"fix","detail":"config loader panic -> Result + default + regression test","tokens":369,"ts":1797049486}
+  {"agent":"reviewer","action":"reuse_lesson","detail":"blocked unwrap-on-env-var PR using session-1 lesson","tokens":15,"ts":1797049486}
+  {"agent":"codex-cli","action":"reuse_lesson","detail":"new settings importer used Result parsing per session-1 lesson (cross-tool reuse)","tokens":18,"ts":1797049486}
+
+Tip: `teach-once explain <memory-id>` answers "why did the agent do that?" for any stored lesson.

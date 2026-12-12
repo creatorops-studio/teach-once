@@ -1,0 +1,6 @@
+{"id":"standards-1796976790","agent":"planner","kind":"standards","scope":"shared","text":"Rust: never use .unwrap() or .expect() in production code paths; return Result and propagate with `?`.","ts":1796976790}
+{"id":"standards-1796976790","agent":"planner","kind":"standards","scope":"shared","text":"Rust: every public function returns Result<T, E> with a named error type; no panics on bad input.","ts":1796976790}
+{"id":"standards-1796976790","agent":"planner","kind":"standards","scope":"shared","text":"All file writes go through atomic write (temp file + rename); never truncate in place.","ts":1796976790}
+{"id":"standards-1796976790","agent":"planner","kind":"standards","scope":"shared","text":"No secrets in code, logs or binaries. License check is online only; core stays offline.","ts":1796976790}
+{"id":"standards-1796976790","agent":"planner","kind":"standards","scope":"shared","text":"Every fix ships with a regression test; a fix without a test is not a fix.","ts":1796976790}
+{"id":"memory-1796976790","agent":"coder","kind":"memory","scope":"shared","text":"LESSON (learned 2026-12-11): config loader panicked on missing key via .unwrap(); fix = parse with Result + default value + regression test test_config_missing_key. Never unwrap on external input.","ts":1796976790}

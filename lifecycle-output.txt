@@ -1,0 +1,30 @@
+datapack already seeded (6 records).
+=== Stage 1/4 — DESIGN (planner, Claude) ===
+planner searched memory FIRST, found the atomic-write standard.
+tokens: baseline ~973 | shared memory ~333
+planner stored shared design design-1797049486
+
+=== Stage 2/4 — CODE (coder, Cursor) ===
+coder searched memory FIRST, found design design-1797049486 + atomic-write standard.
+tokens: baseline ~975 | shared memory ~416
+coder draft v1: DRAFT v1 (coder): write config by truncating the file in place + .unwrap() on the lock.
+coder stored draft memory-1797049486 for review
+
+=== Stage 3/4 — REVIEW (reviewer, Codex) ===
+reviewer searched memory FIRST and found the violated standards:
+  - DESIGN atomic-config-save: write new config to temp file in the same directory, fsync, rename over old file; on error leave old file intact. Return Result, never unwrap. Ship with regression test test_atomic_config_save.
+  - LESSON (learned 2026-12-11): config loader panicked on missing key via .unwrap(); fix = parse with Result + default value + regression test test_config_missing_key. Never unwrap on external input.
+  - All file writes go through atomic write (temp file + rename); never truncate in place.
+tokens: baseline ~977 | shared memory ~441
+REVIEW v1: CHANGES REQUESTED — draft truncates in place (violates atomic-write standard) and unwraps on external input (violates Result standard).
+FIX v2 (coder): temp file + fsync + rename; Result propagation with `?`; regression test test_atomic_config_save added.
+REVIEW v2: APPROVED — temp+fsync+rename, Result, regression test present. All 3 checks pass.
+
+=== Stage 4/4 — MERGE (merge gate) ===
+gates: design present=true | review APPROVED=true | regression test=true
+MERGED. Artifact: /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-verify/artifacts/FEATURE-atomic-config-save.md
+tokens: baseline ~979 | shared memory ~317
+
+LIFECYCLE TOTAL baseline: 3904 tokens | shared-memory: 1507 tokens | saving: 61.4%
+Agents: planner (Claude) -> coder (Cursor) -> reviewer (Codex) -> merge gate. One datapack, one memory, zero re-teaching.
+wrote /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-verify/lifecycle-result.json

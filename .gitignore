@@ -1,0 +1,20 @@
+# Rust build output
+/target/
+prototype/target/
+# Built binaries
+prototype/teach-once
+# Secrets / local config — never commit
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+id_rsa*
+.ssh/
+.aws/
+.gnupg/
+# Editor / OS
+.DS_Store
+*.swp

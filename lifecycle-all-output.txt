@@ -1,0 +1,104 @@
+seeded datapack with 5 standard records in /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-v040
+=== Stage 1/4 — DESIGN (planner, Claude) [atomic-config-save] ===
+planner searched memory FIRST, found the relevant standard.
+tokens: baseline ~924 | shared memory ~333
+planner stored shared design design-1797063861
+
+=== Stage 2/4 — CODE (coder, Cursor) [atomic-config-save] ===
+coder searched memory FIRST, found design design-1797063861 + relevant standard.
+tokens: baseline ~926 | shared memory ~416
+coder draft v1: DRAFT v1 (coder): write config by truncating the file in place + .unwrap() on the lock.
+coder stored draft memory-1797063861 for review
+
+=== Stage 3/4 — REVIEW (reviewer, Codex) [atomic-config-save] ===
+reviewer searched memory FIRST and found the violated standards:
+  - DESIGN atomic-config-save: write new config to temp file in the same directory, fsync, rename over old file; on error leave old file intact. Return Result, never unwrap. Ship with regression test test_atomic_config_save.
+  - All file writes go through atomic write (temp file + rename); never truncate in place.
+  - Rust: never use .unwrap() or .expect() in production code paths; return Result and propagate with `?`.
+tokens: baseline ~928 | shared memory ~418
+REVIEW v1: CHANGES REQUESTED — draft truncates in place (violates atomic-write standard) and unwraps on external input (violates Result standard).
+FIX v2 (coder): temp file + fsync + rename; Result propagation with `?`; regression test test_atomic_config_save added.
+REVIEW v2: APPROVED — temp+fsync+rename, Result, regression test present. All 3 checks pass.
+
+=== Stage 4/4 — MERGE (merge gate) [atomic-config-save] ===
+gates: design present=true | review APPROVED=true | regression test=true
+MERGED. Artifact: /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-v040/artifacts/FEATURE-atomic-config-save.md
+tokens: baseline ~930 | shared memory ~317
+
+LIFECYCLE TOTAL [atomic-config-save] baseline: 3708 tokens | shared-memory: 1484 tokens | saving: 60.0%
+Agents: planner (Claude) -> coder (Cursor) -> reviewer (Codex) -> merge gate. One datapack, one memory, zero re-teaching.
+=== Stage 1/4 — DESIGN (planner, Claude) [secret-safe-logging] ===
+planner searched memory FIRST, found the relevant standard.
+tokens: baseline ~1091 | shared memory ~333
+planner stored shared design design-1797063861
+
+=== Stage 2/4 — CODE (coder, Cursor) [secret-safe-logging] ===
+coder searched memory FIRST, found design design-1797063861 + relevant standard.
+tokens: baseline ~1093 | shared memory ~442
+coder draft v1: DRAFT v1 (coder): log the full request incl. raw api_key for debugging.
+coder stored draft memory-1797063861 for review
+
+=== Stage 3/4 — REVIEW (reviewer, Codex) [secret-safe-logging] ===
+reviewer searched memory FIRST and found the violated standards:
+  - DESIGN secret-safe-logging: log structured fields only; redact api_key/token before any log line; never log raw request bodies. Return Result, never unwrap. Ship with regression test test_no_secret_in_logs.
+  - No secrets in code, logs or binaries. License check is online only; core stays offline.
+  - DRAFT v1 (coder): log the full request incl. raw api_key for debugging.
+tokens: baseline ~1096 | shared memory ~408
+REVIEW v1: CHANGES REQUESTED — draft logs raw api_key (violates no-secrets-in-logs standard).
+FIX v2 (coder): redact api_key before logging; structured log fields only, no raw secrets; regression test test_no_secret_in_logs added.
+REVIEW v2: APPROVED — api_key redacted, structured fields only, regression test present. All 3 checks pass.
+
+=== Stage 4/4 — MERGE (merge gate) [secret-safe-logging] ===
+gates: design present=true | review APPROVED=true | regression test=true
+MERGED. Artifact: /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-v040/artifacts/FEATURE-secret-safe-logging.md
+tokens: baseline ~1097 | shared memory ~317
+
+LIFECYCLE TOTAL [secret-safe-logging] baseline: 4377 tokens | shared-memory: 1500 tokens | saving: 65.7%
+Agents: planner (Claude) -> coder (Cursor) -> reviewer (Codex) -> merge gate. One datapack, one memory, zero re-teaching.
+
+LIFECYCLE (ALL) TOTAL baseline: 8085 tokens | shared-memory: 2984 tokens | saving: 63.1%
+wrote /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-v040/lifecycle-result.json
+datapack already seeded (15 records).
+=== Session 1 — coder agent fixes a crash (learns the hard way) ===
+baseline prompt (stuff everything): ~1254 tokens
+with shared memory (retrieved slice only): ~425 tokens
+coder stored shared lesson memory-1797063861
+
+=== Session 2 — reviewer agent, next day, different task, same trap ===
+reviewer searched memory FIRST and found the lesson — flagged the PR BEFORE the bug shipped.
+  -> LESSON (learned 2026-12-11): config loader panicked on missing key via .unwrap(); fix = parse with Result + default value + regression test test_config_missing_key. Never unwrap on external input.
+RESULT: bug never solved twice. Tokens session 2: ~64 (vs ~1254 stuffing).
+
+=== Session 3 — third agent, different tool, new file, same lesson ===
+codex-cli searched shared memory FIRST, found the session-1 lesson, and wrote Result-based parsing — no unwrap on external input.
+RESULT: 3rd agent, 2nd tool, 3rd file — zero re-learning. Lesson taught once, applied everywhere.
+
+Decision trace (auditability, theme 07 evidence):
+  {"agent":"planner","action":"design","detail":"atomic-config-save: design stored","tokens":333,"ts":1797063861}
+  {"agent":"coder","action":"code_draft","detail":"atomic-config-save draft v1","tokens":416,"ts":1797063861}
+  {"agent":"reviewer","action":"review_changes_requested","detail":"atomic-config-save draft v1 violates shared standards","tokens":418,"ts":1797063861}
+  {"agent":"coder","action":"code_fix","detail":"atomic-config-save v2 per review","tokens":418,"ts":1797063861}
+  {"agent":"reviewer","action":"review_approved","detail":"atomic-config-save v2 approved (3/3 checks)","tokens":418,"ts":1797063861}
+  {"agent":"merger","action":"merge","detail":"atomic-config-save merged; artifact FEATURE-atomic-config-save.md","tokens":317,"ts":1797063861}
+  {"agent":"planner","action":"design","detail":"secret-safe-logging: design stored","tokens":333,"ts":1797063861}
+  {"agent":"coder","action":"code_draft","detail":"secret-safe-logging draft v1","tokens":442,"ts":1797063861}
+  {"agent":"reviewer","action":"review_changes_requested","detail":"secret-safe-logging draft v1 violates shared standards","tokens":408,"ts":1797063861}
+  {"agent":"coder","action":"code_fix","detail":"secret-safe-logging v2 per review","tokens":408,"ts":1797063861}
+  {"agent":"reviewer","action":"review_approved","detail":"secret-safe-logging v2 approved (3/3 checks)","tokens":408,"ts":1797063861}
+  {"agent":"merger","action":"merge","detail":"secret-safe-logging merged; artifact FEATURE-secret-safe-logging.md","tokens":317,"ts":1797063861}
+  {"agent":"coder","action":"fix","detail":"config loader panic -> Result + default + regression test","tokens":425,"ts":1797063861}
+  {"agent":"reviewer","action":"reuse_lesson","detail":"blocked unwrap-on-env-var PR using session-1 lesson","tokens":15,"ts":1797063861}
+  {"agent":"codex-cli","action":"reuse_lesson","detail":"new settings importer used Result parsing per session-1 lesson (cross-tool reuse)","tokens":18,"ts":1797063861}
+
+Tip: `teach-once explain <memory-id>` answers "why did the agent do that?" for any stored lesson.
+datapack already seeded (16 records).
+task | baseline tok | shared-mem tok | quality
+fix unwrap in config loader | 1291 | 434 | PASS (relevant memory retrieved)
+review PR with expect() on file read | 1293 | 381 | PASS (relevant memory retrieved)
+add atomic write to exporter | 1291 | 414 | PASS (relevant memory retrieved)
+fix secret leaked into log line | 1292 | 405 | PASS (relevant memory retrieved)
+add regression test for retry logic | 1293 | 392 | PASS (relevant memory retrieved)
+
+TOTAL baseline: 6460 tokens | shared-memory: 2026 tokens | saving: 68.6%
+Quality gate: 5/5 tasks retrieved relevant memory (equal quality required by theme 08).
+wrote /home/hatch/workspace/keo-moi-20261210/contextcon/prototype/datapack-v040/bench-result.json

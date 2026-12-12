@@ -1,0 +1,15 @@
+{"agent":"planner","action":"design","detail":"atomic-config-save: design stored","tokens":333,"ts":1797063861}
+{"agent":"coder","action":"code_draft","detail":"atomic-config-save draft v1","tokens":416,"ts":1797063861}
+{"agent":"reviewer","action":"review_changes_requested","detail":"atomic-config-save draft v1 violates shared standards","tokens":418,"ts":1797063861}
+{"agent":"coder","action":"code_fix","detail":"atomic-config-save v2 per review","tokens":418,"ts":1797063861}
+{"agent":"reviewer","action":"review_approved","detail":"atomic-config-save v2 approved (3/3 checks)","tokens":418,"ts":1797063861}
+{"agent":"merger","action":"merge","detail":"atomic-config-save merged; artifact FEATURE-atomic-config-save.md","tokens":317,"ts":1797063861}
+{"agent":"planner","action":"design","detail":"secret-safe-logging: design stored","tokens":333,"ts":1797063861}
+{"agent":"coder","action":"code_draft","detail":"secret-safe-logging draft v1","tokens":442,"ts":1797063861}
+{"agent":"reviewer","action":"review_changes_requested","detail":"secret-safe-logging draft v1 violates shared standards","tokens":408,"ts":1797063861}
+{"agent":"coder","action":"code_fix","detail":"secret-safe-logging v2 per review","tokens":408,"ts":1797063861}
+{"agent":"reviewer","action":"review_approved","detail":"secret-safe-logging v2 approved (3/3 checks)","tokens":408,"ts":1797063861}
+{"agent":"merger","action":"merge","detail":"secret-safe-logging merged; artifact FEATURE-secret-safe-logging.md","tokens":317,"ts":1797063861}
+{"agent":"coder","action":"fix","detail":"config loader panic -> Result + default + regression test","tokens":425,"ts":1797063861}
+{"agent":"reviewer","action":"reuse_lesson","detail":"blocked unwrap-on-env-var PR using session-1 lesson","tokens":15,"ts":1797063861}
+{"agent":"codex-cli","action":"reuse_lesson","detail":"new settings importer used Result parsing per session-1 lesson (cross-tool reuse)","tokens":18,"ts":1797063861}
